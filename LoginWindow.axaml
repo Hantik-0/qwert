@@ -1,0 +1,23 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="chudo.LoginWindow"
+        Title="АктивЛайф — Авторизация"
+        Width="400"
+        Height="360"
+        CanResize="False"
+        WindowStartupLocation="CenterScreen">
+    <StackPanel Margin="30" Spacing="12" VerticalAlignment="Center">
+        <TextBlock Text="АктивЛайф" FontSize="28" FontWeight="Bold" HorizontalAlignment="Center" />
+        <TextBlock Text="Вход в систему" HorizontalAlignment="Center" />
+        <TextBox x:Name="LoginBox" Watermark="Логин" />
+        <Button Content="Войти"
+                HorizontalAlignment="Stretch"
+                HorizontalContentAlignment="Center"
+                IsDefault="True"
+                Click="LoginButton_Click" />
+        <Button Content="Войти как гость"
+                HorizontalAlignment="Stretch"
+                HorizontalContentAlignment="Center"
+                Click="GuestButton_Click" />
+    </StackPanel>
+</Window>
