@@ -1,0 +1,46 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="chudo.CatalogWindow"
+        Title="АктивЛайф — Каталог"
+        Width="900"
+        Height="600"
+        WindowStartupLocation="CenterScreen">
+    <Grid RowDefinitions="Auto,*" Margin="16">
+        <Grid Grid.Row="0" ColumnDefinitions="*,Auto,Auto">
+            <TextBlock Grid.Column="0" Text="Каталог товаров" FontSize="24" VerticalAlignment="Center" />
+            <TextBlock x:Name="UserNameText" Grid.Column="1" VerticalAlignment="Center" Margin="0,0,12,0" />
+            <Button Grid.Column="2" Content="Выйти" Click="LogoutButton_Click" />
+        </Grid>
+        <TextBlock Grid.Row="1" Text="Здесь будет каталог" HorizontalAlignment="Center" VerticalAlignment="Center" />
+    </Grid>
+</Window>
+CatalogWindow.axaml.cs
+using Avalonia.Controls;
+using Avalonia.Interactivity;
+using chudo.Models;
+
+namespace chudo;
+
+public partial class CatalogWindow : Window
+{
+    public CatalogWindow(User? user)
+    {
+        InitializeComponent();
+
+        if (user == null)
+        {
+            UserNameText.Text = "Гость";
+        }
+        else
+        {
+            UserNameText.Text = $"{user.LastName} {user.FirstName} {user.Patronymic}".Trim();
+        }
+    }
+
+    private void LogoutButton_Click(object? sender, RoutedEventArgs e)
+    {
+        var loginWindow = new LoginWindow();
+        loginWindow.Show();
+        Close();
+    }
+}
