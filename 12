@@ -1,0 +1,153 @@
+Login window
+<Window xmlns="https://github.com/avaloniaui"
+        Width="400" Height="300"
+        Title="Авторизация - ActiveLife">
+    <StackPanel Margin="20" Spacing="15">
+        <TextBlock Text="Вход в систему" FontSize="20" FontWeight="Bold" HorizontalAlignment="Center"/>
+        
+        <TextBlock Text="Логин:"/>
+        <TextBox x:Name="LoginTextBox" Watermark="Введите логин"/>
+        
+        <TextBlock Text="Пароль:"/>
+        <PasswordBox x:Name="PasswordBox" Watermark="Введите пароль"/>
+        
+        <Button x:Name="LoginButton" Content="Войти" Click="LoginButton_Click" 
+                HorizontalAlignment="Stretch" Margin="0,10,0,0"/>
+        
+        <Button Content="Войти как гость" Click="GuestButton_Click" 
+                HorizontalAlignment="Stretch"/>
+        
+        <TextBlock x:Name="ErrorText" Foreground="Red" TextWrapping="Wrap"/>
+    </StackPanel>
+</Window>
+using Avalonia.Controls;
+using Avalonia.Interactivity;
+using Microsoft.EntityFrameworkCore;
+
+namespace SportShop;
+
+public partial class LoginWindow : Window
+{
+    // Храним текущего пользователя
+    public static User? CurrentUser { get; set; }
+
+    public LoginWindow()
+    {
+        InitializeComponent();
+    }
+
+    private async void LoginButton_Click(object? sender, RoutedEventArgs e)
+    {
+        string login = LoginTextBox.Text?.Trim() ?? "";
+        string password = PasswordBox.Password ?? "";
+
+        // Проверка на пустые поля
+        if (string.IsNullOrEmpty(login) || string.IsNullOrEmpty(password))
+        {
+            ErrorText.Text = "Заполните все поля!";
+            return;
+        }
+
+        try
+        {
+            // Подключаемся к БД
+            using var db = new AppDbContext();
+            
+            // Ищем пользователя
+            var user = await db.Users.FirstOrDefaultAsync(u => u.Login == login);
+
+            // Проверяем
+            if (user == null)
+            {
+                ErrorText.Text = "Пользователь не найден!";
+                return;
+            }
+
+            if (user.Password != password)
+            {
+                ErrorText.Text = "Неверный пароль!";
+                return;
+            }
+
+            // Сохраняем текущего пользователя
+            CurrentUser = user;
+
+            // Открываем главное окно
+            var mainWindow = new MainWindow();
+            mainWindow.Show();
+            this.Close();
+        }
+        catch (Exception ex)
+        {
+            ErrorText.Text = $"Ошибка: {ex.Message}";
+        }
+    }
+
+    private void GuestButton_Click(object? sender, RoutedEventArgs e)
+    {
+        // Гость - пользователь не авторизован
+        CurrentUser = null;
+
+        var mainWindow = new MainWindow();
+        mainWindow.Show();
+        this.Close();
+    }
+}
+Main Window
+public partial class MainWindow : Window
+{
+    public MainWindow()
+    {
+        InitializeComponent();
+        
+        // Проверяем роль пользователя
+        if (LoginWindow.CurrentUser != null)
+        {
+            Title = $"ActiveLife - {LoginWindow.CurrentUser.Fio} ({LoginWindow.CurrentUser.Role})";
+            
+            // Показываем/скрываем элементы в зависимости от роли
+            if (LoginWindow.CurrentUser.Role == "admin")
+            {
+                // Админ видит всё
+                AdminPanel.IsVisible = true;
+                ManagerPanel.IsVisible = true;
+            }
+            else if (LoginWindow.CurrentUser.Role == "manager")
+            {
+                // Менеджер видит заказы
+                AdminPanel.IsVisible = false;
+                ManagerPanel.IsVisible = true;
+            }
+            else
+            {
+                // Клиент только каталог
+                AdminPanel.IsVisible = false;
+                ManagerPanel.IsVisible = false;
+            }
+        }
+        else
+        {
+            Title = "ActiveLife - Гость (только просмотр)";
+            // Гость не может заказывать
+            OrderButton.IsVisible = false;
+        }
+    }
+}
+using Avalonia;
+
+namespace SportShop;
+
+class Program
+{
+    [STAThread]
+    public static void Main(string[] args)
+    {
+        BuildAvaloniaApp().StartWithClassicDesktopLifetime(args);
+    }
+
+    public static AppBuilder BuildAvaloniaApp()
+        => AppBuilder.Configure<App>()
+            .UsePlatformDetect()
+            .LogToTrace();
+    }
+}
