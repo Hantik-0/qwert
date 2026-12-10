@@ -1,0 +1,51 @@
+using System.Threading.Tasks;
+using Avalonia.Controls;
+using Avalonia.Interactivity;
+using Avalonia.Media;
+
+namespace chudo;
+
+public enum MessageType
+{
+    Info,
+    Warning,
+    Error
+}
+
+public partial class MessageWindow : Window
+{
+    public MessageWindow()
+    {
+        InitializeComponent();
+    }
+
+    public static async Task ShowAsync(Window owner, string title, string text, MessageType type)
+    {
+        var window = new MessageWindow();
+        window.Title = title;
+        window.MessageText.Text = text;
+
+        if (type == MessageType.Error)
+        {
+            window.IconText.Text = "×";
+            window.IconBorder.Background = Brushes.Firebrick;
+        }
+        else if (type == MessageType.Warning)
+        {
+            window.IconText.Text = "!";
+            window.IconBorder.Background = Brushes.DarkOrange;
+        }
+        else
+        {
+            window.IconText.Text = "i";
+            window.IconBorder.Background = Brushes.SteelBlue;
+        }
+
+        await window.ShowDialog(owner);
+    }
+
+    private void OkButton_Click(object? sender, RoutedEventArgs e)
+    {
+        Close();
+    }
+}
