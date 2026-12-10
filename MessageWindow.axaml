@@ -1,0 +1,33 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="chudo.MessageWindow"
+        Width="400"
+        SizeToContent="Height"
+        CanResize="False"
+        ShowInTaskbar="False"
+        WindowStartupLocation="CenterOwner">
+    <Grid ColumnDefinitions="Auto,*" Margin="20">
+        <Border x:Name="IconBorder"
+                Width="44"
+                Height="44"
+                CornerRadius="22"
+                VerticalAlignment="Top"
+                Margin="0,0,16,0">
+            <TextBlock x:Name="IconText"
+                       FontSize="26"
+                       FontWeight="Bold"
+                       Foreground="White"
+                       HorizontalAlignment="Center"
+                       VerticalAlignment="Center" />
+        </Border>
+        <StackPanel Grid.Column="1" Spacing="16">
+            <TextBlock x:Name="MessageText" TextWrapping="Wrap" />
+            <Button Content="OK"
+                    Width="90"
+                    HorizontalAlignment="Right"
+                    HorizontalContentAlignment="Center"
+                    IsDefault="True"
+                    Click="OkButton_Click" />
+        </StackPanel>
+    </Grid>
+</Window>
